@@ -11,16 +11,16 @@ const Icon = ({ name, className }) => {
 
 export default function MetricCard({ label, value, icon, color, bg, sub, delay = 0 }) {
   return (
-    <div className="rounded-xl bg-white border border-divider shadow-card hover:shadow-hover hover:-translate-y-0.5 transition-all duration-300 animate-fade-up" style={{ animationDelay: `${delay}ms` }}>
+    <div className="tailadmin-card animate-fade-up transition-all duration-300 hover:-translate-y-0.5 hover:shadow-theme-sm" style={{ animationDelay: `${delay}ms` }}>
       <div className="p-5">
-        <div className="flex items-start justify-between mb-3">
-          <span className="text-xs font-bold text-text-secondary uppercase tracking-wider">{label}</span>
-          <div className="p-2 rounded-xl" style={{ backgroundColor: bg }}>
-            <Icon name={icon} className="w-4 h-4" style={{ color }} />
+        <div className="mb-3 flex items-start justify-between">
+          <span className="text-xs font-bold uppercase tracking-[0.18em] text-gray-500">{label}</span>
+          <div className="rounded-xl p-2" style={{ backgroundColor: bg }}>
+            <Icon name={icon} className="h-4 w-4" style={{ color }} />
           </div>
         </div>
-        <div className="text-2xl sm:text-3xl font-extrabold tracking-tight font-mono mb-1" style={{ color }}>{value}</div>
-        <p className="text-xs font-medium text-text-disabled">{sub}</p>
+        <div className="mb-1 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl" style={{ color }}>{value}</div>
+        <p className="text-xs font-medium text-gray-500">{sub}</p>
       </div>
     </div>
   );

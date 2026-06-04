@@ -1,34 +1,36 @@
 import { createTheme, alpha } from '@mui/material/styles';
 
+const brandBlue = '#465FFF';
+
 const theme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#00C853',
-      light: '#5EFC82',
-      dark: '#009624',
+      main: brandBlue,
+      light: '#9CB9FF',
+      dark: '#3641F5',
       contrastText: '#ffffff',
     },
     secondary: {
-      main: '#00B8D4',
-      light: '#62EBFF',
-      dark: '#0088A3',
+      main: '#9CB9FF',
+      light: '#DCE4FF',
+      dark: '#7592FF',
       contrastText: '#ffffff',
     },
     background: {
-      default: '#F0F4F8',
+      default: '#F9FAFB',
       paper: '#FFFFFF',
     },
     text: {
-      primary: '#1E293B',
-      secondary: '#64748B',
-      disabled: '#94A3B8',
+      primary: '#101828',
+      secondary: '#667085',
+      disabled: '#98A2B3',
     },
-    success: { main: '#00C853', light: '#E8FFF0' },
-    error: { main: '#F43F5E', light: '#FFF0F3' },
-    warning: { main: '#F59E0B', light: '#FFFBEB' },
-    info: { main: '#00B8D4', light: '#E0FAFE' },
-    divider: 'rgba(0,0,0,0.06)',
+    success: { main: '#12B76A', light: '#ECFDF3' },
+    error: { main: '#F04438', light: '#FEF3F2' },
+    warning: { main: '#F79009', light: '#FFFAEB' },
+    info: { main: '#1570EF', light: '#EFF8FF' },
+    divider: 'rgba(228,231,236,0.95)',
   },
   typography: {
     fontFamily: '"DM Sans", "Outfit", system-ui, sans-serif',
@@ -76,9 +78,10 @@ const theme = createTheme({
   components: {
     MuiCssBaseline: {
       styleOverrides: `
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&display=swap');
         * { box-sizing: border-box; }
-        body { background: #F0F4F8; }
+        html, body, #root { min-height: 100%; }
+        body { background: #F9FAFB; color: #101828; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 99px; }
@@ -87,7 +90,7 @@ const theme = createTheme({
     MuiButton: {
       styleOverrides: {
         root: {
-          borderRadius: 12,
+          borderRadius: 14,
           padding: '10px 22px',
           fontSize: '0.875rem',
           fontWeight: 700,
@@ -95,7 +98,7 @@ const theme = createTheme({
           '&:hover': { boxShadow: 'none' },
         },
         contained: {
-          '&:hover': { transform: 'translateY(-1px)', boxShadow: '0 6px 20px rgba(0,200,83,0.3)' },
+          '&:hover': { transform: 'translateY(-1px)', boxShadow: '0 8px 24px rgba(70,95,255,0.24)' },
           transition: 'all 0.2s ease',
         },
       },
@@ -104,8 +107,8 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 20,
-          boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
-          border: '1px solid rgba(0,0,0,0.04)',
+          boxShadow: '0 2px 12px rgba(16,24,40,0.06)',
+          border: '1px solid rgba(228,231,236,0.95)',
         },
       },
     },
@@ -113,25 +116,26 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           '& .MuiOutlinedInput-root': {
-            borderRadius: 12,
-            backgroundColor: '#F8FAFC',
-            '& fieldset': { borderColor: 'rgba(0,0,0,0.1)' },
-            '&:hover fieldset': { borderColor: '#00C853' },
-            '&.Mui-focused fieldset': { borderColor: '#00C853', borderWidth: 2 },
+            borderRadius: 14,
+            backgroundColor: '#FFFFFF',
+            '& fieldset': { borderColor: 'rgba(208,213,221,1)' },
+            '&:hover fieldset': { borderColor: brandBlue },
+            '&.Mui-focused fieldset': { borderColor: brandBlue, borderWidth: 2 },
           },
         },
       },
     },
     MuiChip: {
       styleOverrides: {
-        root: { borderRadius: 8, fontWeight: 600, fontSize: '0.7rem' },
+        root: { borderRadius: 999, fontWeight: 700, fontSize: '0.7rem' },
       },
     },
     MuiDialog: {
       styleOverrides: {
         paper: {
           borderRadius: 24,
-          boxShadow: '0 24px 80px rgba(0,0,0,0.16)',
+          boxShadow: '0 24px 80px rgba(16,24,40,0.16)',
+          border: '1px solid rgba(228,231,236,0.95)',
         },
       },
     },
@@ -142,10 +146,10 @@ const theme = createTheme({
           margin: '2px 8px',
           padding: '10px 12px',
           '&.Mui-selected': {
-            backgroundColor: alpha('#00C853', 0.12),
-            color: '#009624',
-            '&:hover': { backgroundColor: alpha('#00C853', 0.16) },
-            '& .MuiListItemIcon-root': { color: '#009624' },
+            backgroundColor: alpha(brandBlue, 0.12),
+            color: brandBlue,
+            '&:hover': { backgroundColor: alpha(brandBlue, 0.16) },
+            '& .MuiListItemIcon-root': { color: brandBlue },
           },
         },
       },
@@ -156,7 +160,16 @@ const theme = createTheme({
           borderRadius: 8,
           fontSize: '0.75rem',
           fontWeight: 500,
-          backgroundColor: '#1E293B',
+          backgroundColor: '#101828',
+        },
+      },
+    },
+    MuiAppBar: {
+      styleOverrides: {
+        root: {
+          backgroundColor: '#FFFFFF',
+          color: '#101828',
+          borderBottom: '1px solid rgba(228,231,236,0.95)',
         },
       },
     },

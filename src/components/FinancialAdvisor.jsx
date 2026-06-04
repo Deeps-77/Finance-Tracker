@@ -22,11 +22,9 @@ export default function FinancialAdvisor() {
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
-      {/* Chat Window */}
       {isOpen && (
-        <div className="w-[320px] sm:w-[380px] h-[480px] mb-3 bg-white rounded-xl shadow-2xl border border-divider flex flex-col overflow-hidden animate-fade-up">
-          {/* Header */}
-          <div className="p-3 bg-gradient-to-r from-primary to-secondary text-white flex items-center justify-between">
+        <div className="tailadmin-card-soft mb-3 flex h-[480px] w-[320px] flex-col overflow-hidden animate-fade-up sm:w-[380px]">
+          <div className="flex items-center justify-between bg-brand-500 px-4 py-3 text-white">
             <div className="flex items-center gap-2">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -54,8 +52,7 @@ export default function FinancialAdvisor() {
             </div>
           </div>
 
-          {/* Messages */}
-          <div className="flex-1 p-3 overflow-y-auto bg-gray-50 flex flex-col gap-2">
+          <div className="flex flex-1 flex-col gap-2 overflow-y-auto bg-gray-50 p-3">
             {messages.map((msg, index) => {
               const isAi = msg.sender === 'ai';
               return (
@@ -63,8 +60,8 @@ export default function FinancialAdvisor() {
                   key={index}
                   className={`max-w-[85%] p-2.5 rounded-xl break-words ${
                     isAi
-                      ? 'self-start bg-white border border-gray-200 text-text-primary rounded-tl-none'
-                      : 'self-end bg-primary text-white rounded-br-none'
+                      ? 'self-start rounded-tl-none border border-gray-200 bg-white text-gray-900'
+                      : 'self-end rounded-br-none bg-brand-500 text-white'
                   }`}
                 >
                   <p className="text-xs leading-relaxed whitespace-pre-line">
@@ -75,34 +72,33 @@ export default function FinancialAdvisor() {
             })}
             
             {isSending && (
-              <div className="self-start bg-white border border-gray-200 rounded-xl rounded-tl-none p-2.5 flex items-center gap-2">
-                <div className="w-3 h-3 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                <span className="text-[11px] text-text-secondary">Thinking...</span>
+              <div className="self-start flex items-center gap-2 rounded-xl rounded-tl-none border border-gray-200 bg-white p-2.5">
+                <div className="h-3 w-3 animate-spin rounded-full border-2 border-brand-100 border-t-brand-500" />
+                <span className="text-[11px] text-gray-500">Thinking...</span>
               </div>
             )}
 
             {advisorError && (
-              <p className="text-center text-[10px] font-bold text-error my-1">
+              <p className="my-1 text-center text-[10px] font-bold text-error">
                 {advisorError}
               </p>
             )}
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input Form */}
-          <form onSubmit={handleSend} className="p-3 bg-white border-t border-divider flex gap-2">
+          <form onSubmit={handleSend} className="flex gap-2 border-t border-gray-200 bg-white p-3">
             <input
               type="text"
               placeholder="Ask me anything..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isSending}
-              className="flex-1 px-3 py-2 bg-gray-50 border border-gray-200 rounded-full text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all disabled:opacity-50"
+              className="tailadmin-input flex-1 rounded-full"
             />
             <button
               type="submit"
               disabled={!input.trim() || isSending}
-              className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:hover:bg-primary"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-white transition-colors hover:bg-brand-600 disabled:opacity-50 disabled:hover:bg-brand-500"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
@@ -116,7 +112,7 @@ export default function FinancialAdvisor() {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="w-14 h-14 rounded-full bg-gradient-to-r from-primary to-secondary text-white shadow-glow hover:shadow-glowHover hover:scale-105 transition-all duration-200 flex items-center justify-center"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-500 text-white shadow-theme-md transition-all duration-200 hover:scale-105 hover:bg-brand-600"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />

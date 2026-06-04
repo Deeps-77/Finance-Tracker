@@ -63,8 +63,7 @@ export default function DashboardPage() {
   ];
 
   return (
-    
-    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
+    <Box sx={{ display: 'flex', minHeight: '100vh' }} className="tailadmin-app-bg">
       <Sidebar
         drawerWidth={DRAWER_WIDTH}
         mobileOpen={mobileOpen}
@@ -87,21 +86,18 @@ export default function DashboardPage() {
           onMenuClick={() => setMobileOpen(true)}
         />
 
-        <Box sx={{ flex: 1, p: { xs: 2, sm: 3, lg: 4 }, maxWidth: 1280, width: '100%', mx: 'auto' }}>
-          {/* Hero Banner */}
+        <Box sx={{ flex: 1, p: { xs: 2, sm: 3, lg: 4 }, maxWidth: 1600, width: '100%', mx: 'auto' }}>
           <HeroBanner />
 
-          {/* Metric Cards */}
           <Box sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr 1fr', lg: 'repeat(4, 1fr)' },
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', xl: 'repeat(4, 1fr)' },
             gap: 2.5,
             mb: 3,
           }}>
             {metrics.map((m, i) => <MetricCard key={i} {...m} delay={i * 80} />)}
           </Box>
 
-          {/* Empty state or charts + table */}
           {transactions.length === 0 ? (
             <EmptyState />
           ) : (

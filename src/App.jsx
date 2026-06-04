@@ -1,5 +1,5 @@
 import { ThemeProvider, CssBaseline } from '@mui/material';
-import theme from './theme';
+import theme from './Theme';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { TransactionProvider } from './context/TransactionContext'
 import { AdvisorProvider } from './context/AdvisorContext';
