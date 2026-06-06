@@ -6,9 +6,13 @@ import { useTransactions, CATEGORIES } from '../context/TransactionContext';
 const CustomTooltip = ({ active, payload }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-[#1E293B] rounded-xl p-2 shadow-xl border border-white/10">
-      <p className="text-white/60 text-[10px] font-bold mb-0.5">{payload[0].name}</p>
-      <p className="text-white text-sm font-extrabold font-mono">${Number(payload[0].value).toFixed(2)}</p>
+    <div className="card" style={{ padding: '10px 14px', minWidth: '120px' }}>
+      <p style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: '4px' }}>
+        {payload[0].name}
+      </p>
+      <p style={{ fontSize: '15px', fontWeight: 700, fontFamily: 'var(--font-heading)', color: 'var(--text-primary)' }}>
+        ${Number(payload[0].value).toFixed(2)}
+      </p>
     </div>
   );
 };
@@ -18,14 +22,15 @@ export default function AnalyticsCharts() {
   const [tab, setTab] = useState('overview');
 
   const overviewData = [
-    { name: 'Income', value: totalIncome, fill: '#00C853' },
-    { name: 'Expenses', value: totalExpenses, fill: '#F43F5E' },
+    { name: 'Income', value: totalIncome, fill: '#465fff' },
+    { name: 'Expenses', value: totalExpenses, fill: '#80caee' },
   ];
 
   const categoryData = useMemo(() => {
     const expenses = transactions.filter(t => t.type === 'EXPENSE');
     return CATEGORIES.map(cat => ({
-      name: cat.name, color: cat.color,
+      name: cat.name,
+      color: cat.color,
       value: Number(expenses.filter(t => t.category === cat.name).reduce((s, t) => s + t.amount, 0).toFixed(2)),
     })).filter(c => c.value > 0);
   }, [transactions]);
@@ -33,76 +38,112 @@ export default function AnalyticsCharts() {
   const totalCategorySpend = categoryData.reduce((s, c) => s + c.value, 0);
 
   return (
-    <div className="tailadmin-card">
-      <div className="p-6">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gray-500">Analytics</p>
-            <h3 className="text-base font-extrabold tracking-tight text-gray-900">Financial Insights</h3>
-          </div>
-          <div className="flex gap-1 rounded-xl bg-gray-100 p-0.5">
+    <div className="card" style={{ display: 'flex', flexDirection: 'column' }}>
+      <div className="card-header">
+        <div>
+          <div className="card-title">Statistics</div>
+          <div className="card-subtitle">Financial breakdown</div>
+        </div>
+        <div style={{ display: 'flex', gap: '6px' }}>
+          <div className="tab-bar" style={{ marginBottom: 0 }}>
             <button
+              className={`tab${tab === 'overview' ? ' active' : ''}`}
               onClick={() => setTab('overview')}
-              className={`rounded-lg px-4 py-1.5 text-xs font-bold transition-all ${tab === 'overview' ? 'bg-white text-gray-900 shadow-theme-xs' : 'text-gray-500 hover:bg-white/70'}`}
+              style={{ padding: '5px 12px', fontSize: '12px' }}
             >
               Overview
             </button>
             <button
+              className={`tab${tab === 'categories' ? ' active' : ''}`}
               onClick={() => setTab('categories')}
-              className={`rounded-lg px-4 py-1.5 text-xs font-bold transition-all ${tab === 'categories' ? 'bg-white text-gray-900 shadow-theme-xs' : 'text-gray-500 hover:bg-white/70'}`}
+              style={{ padding: '5px 12px', fontSize: '12px' }}
             >
               Categories
             </button>
           </div>
         </div>
+      </div>
 
+      <div className="card-body" style={{ flex: 1 }}>
         {tab === 'overview' ? (
           <div>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={overviewData} barSize={48}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(16,24,40,0.06)" vertical={false} />
-                <XAxis dataKey="name" tick={{ fill: '#667085', fontSize: 12, fontWeight: 600 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: '#98A2B3', fontSize: 10 }} axisLine={false} tickLine={false} width={60} tickFormatter={v => `$${v >= 1000 ? `${(v/1000).toFixed(0)}k` : v}`} />
-                <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(0,0,0,0.04)', radius: 8 }} />
-                <Bar dataKey="value" radius={[10, 10, 0, 0]}>
-                  {overviewData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fill: '#9ca3af', fontSize: 11, fontWeight: 500 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fill: '#9ca3af', fontSize: 10 }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={60}
+                  tickFormatter={v => `$${v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`}
+                />
+                <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(70,95,255,0.04)', radius: 4 }} />
+                <Bar dataKey="value" radius={[6, 6, 0, 0]}>
+                  {overviewData.map((entry, i) => (
+                    <Cell key={i} fill={entry.fill} />
+                  ))}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
-            <div className="mt-4 flex justify-center gap-4">
+
+            {/* Legend */}
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '24px', borderTop: '1px solid var(--border)', paddingTop: '16px', marginTop: '12px' }}>
               {overviewData.map(d => (
-                <div key={d.name} className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: d.fill }} />
-                  <span className="text-xs font-bold text-gray-500">{d.name}</span>
-                  <span className="font-mono text-xs font-extrabold text-gray-900">${d.value.toFixed(2)}</span>
+                <div key={d.name} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: d.fill }} />
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500 }}>{d.name}</span>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-heading)' }}>
+                    ${d.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
         ) : categoryData.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-sm font-bold text-gray-500">No expense categories yet</p>
-            <p className="text-xs text-gray-400">Record expenses to see the breakdown</p>
+          <div className="empty">
+            <p style={{ fontSize: '14px', fontWeight: 600 }}>No expense categories recorded</p>
+            <p style={{ fontSize: '12px', marginTop: '4px' }}>Add expense transactions to see category analysis</p>
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <ResponsiveContainer width="100%" height={180}>
               <PieChart>
                 <Tooltip content={<CustomTooltip />} />
-                <Pie data={categoryData} cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={3} dataKey="value">
-                  {categoryData.map((c, i) => <Cell key={i} fill={c.color} />)}
+                <Pie
+                  data={categoryData}
+                  cx="50%" cy="50%"
+                  innerRadius={55} outerRadius={75}
+                  paddingAngle={3}
+                  dataKey="value"
+                >
+                  {categoryData.map((c, i) => (
+                    <Cell key={i} fill={c.color} />
+                  ))}
                 </Pie>
               </PieChart>
             </ResponsiveContainer>
-            <div className="flex flex-col gap-2">
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderTop: '1px solid var(--border)', paddingTop: '14px', maxHeight: '160px', overflowY: 'auto' }}>
               {categoryData.map(c => {
                 const pct = totalCategorySpend > 0 ? ((c.value / totalCategorySpend) * 100).toFixed(0) : 0;
                 return (
-                  <div key={c.name} className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: c.color }} />
-                    <span className="flex-1 text-xs font-bold text-gray-500">{c.name}</span>
-                    <span className="font-mono text-xs font-extrabold text-gray-900">${c.value.toFixed(0)}</span>
-                    <span className="w-8 text-right text-[10px] font-bold text-gray-400">{pct}%</span>
+                  <div key={c.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px', fontWeight: 500 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: c.color, flexShrink: 0 }} />
+                      <span style={{ color: 'var(--text-secondary)' }}>{c.name}</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-heading)' }}>${c.value.toFixed(2)}</span>
+                      <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--text-muted)', background: 'var(--page-bg)', padding: '2px 6px', borderRadius: '4px', minWidth: '36px', textAlign: 'center' }}>
+                        {pct}%
+                      </span>
+                    </div>
                   </div>
                 );
               })}

@@ -1,116 +1,106 @@
 import { useEffect, useState } from 'react';
-import { Box, useMediaQuery, useTheme } from '@mui/material';
 import { useTransactions } from '../context/TransactionContext';
 import Sidebar from '../components/Sidebar';
-import TopBar from '../components/TopBar';
-import HeroBanner from '../components/HeroBanner';
+import TopBar from '../components/Topbar';
 import MetricCard from '../components/MetricCard';
 import AnalyticsCharts from '../components/AnalyticsCharts';
+import MonthlyTarget from '../components/MonthlyTarget';
 import TransactionTable from '../components/TransactionTable';
 import TransactionDialog from '../components/TransactionDialog';
 import EmptyState from '../components/EmptyState';
-import { TrendingUp, TrendingDown, AccountBalanceWallet, Receipt } from '@mui/icons-material';
 import FinancialAdvisor from '../components/FinancialAdvisor';
-
-const DRAWER_WIDTH = 260;
+import HeroBanner from '../components/HeroBanner';
 
 export default function DashboardPage() {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [mobileOpen, setMobileOpen] = useState(false);
-
   const { fetchTransactions, isModalOpen, totalIncome, totalExpenses, netBalance, transactions } = useTransactions();
 
-  useEffect(() => { fetchTransactions(); }, [fetchTransactions]);
+  useEffect(() => {
+    fetchTransactions();
+  }, [fetchTransactions]);
 
   const metrics = [
     {
       label: 'Net Balance',
-      value: `${netBalance < 0 ? '-' : ''}$${Math.abs(netBalance).toFixed(2)}`,
-      icon: <AccountBalanceWallet />,
-      color: netBalance >= 0 ? '#00C853' : '#F43F5E',
-      bg: netBalance >= 0 ? 'rgba(0,200,83,0.08)' : 'rgba(244,63,94,0.08)',
-      trend: netBalance >= 0 ? '+' : '',
-      sub: 'Current cash position',
+      value: `${netBalance < 0 ? '-' : ''}$${Math.abs(netBalance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: 'wallet',
+      colorClass: 'blue',
+      trend: netBalance >= 0 ? 'up' : 'down',
+      sub: `${netBalance >= 0 ? '↑' : '↓'} ${Math.abs(netBalance).toFixed(0)} this period`,
     },
     {
       label: 'Total Income',
-      value: `$${totalIncome.toFixed(2)}`,
-      icon: <TrendingUp />,
-      color: '#00C853',
-      bg: 'rgba(0,200,83,0.08)',
-      trend: '+',
-      sub: 'All inflows recorded',
+      value: `$${totalIncome.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: 'trending-up',
+      colorClass: 'green',
+      trend: 'up',
+      sub: '↑ Income recorded',
     },
     {
       label: 'Total Expenses',
-      value: `$${totalExpenses.toFixed(2)}`,
-      icon: <TrendingDown />,
-      color: '#F43F5E',
-      bg: 'rgba(244,63,94,0.08)',
-      trend: '-',
-      sub: 'All outflows recorded',
+      value: `$${totalExpenses.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      icon: 'trending-down',
+      colorClass: 'red',
+      trend: 'down',
+      sub: '↓ Expenses tracked',
     },
     {
       label: 'Transactions',
-      value: transactions.length,
-      icon: <Receipt />,
-      color: '#00B8D4',
-      bg: 'rgba(0,184,212,0.08)',
-      trend: '',
-      sub: 'Total entries logged',
+      value: transactions.length.toString(),
+      icon: 'receipt',
+      colorClass: 'amber',
+      trend: null,
+      sub: 'All time records',
     },
   ];
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh' }} className="tailadmin-app-bg">
+    <div style={{ display: 'flex', minHeight: '100vh' }}>
+      {/* Sidebar */}
       <Sidebar
-        drawerWidth={DRAWER_WIDTH}
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
       />
 
-      <Box
-        component="main"
-        sx={{
-          flexGrow: 1,
-          ml: { md: `${DRAWER_WIDTH}px` },
-          display: 'flex',
-          flexDirection: 'column',
-          minHeight: '100vh',
-          overflow: 'hidden',
-        }}
-      >
-        <TopBar
-          drawerWidth={DRAWER_WIDTH}
-          onMenuClick={() => setMobileOpen(true)}
-        />
+      {/* Main */}
+      <div className="main-wrap">
+        <TopBar onMenuClick={() => setMobileOpen(true)} />
 
-        <Box sx={{ flex: 1, p: { xs: 2, sm: 3, lg: 4 }, maxWidth: 1600, width: '100%', mx: 'auto' }}>
+        <main className="page-content">
+          {/* Hero Banner */}
           <HeroBanner />
 
-          <Box sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', xl: 'repeat(4, 1fr)' },
-            gap: 2.5,
-            mb: 3,
-          }}>
-            {metrics.map((m, i) => <MetricCard key={i} {...m} delay={i * 80} />)}
-          </Box>
+          {/* Stats */}
+          <div className="stats-grid">
+            {metrics.map((m, i) => (
+              <MetricCard key={i} {...m} delay={i * 60} />
+            ))}
+          </div>
 
+          {/* Body */}
           {transactions.length === 0 ? (
             <EmptyState />
           ) : (
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: '1fr 1.6fr' }, gap: 3 }}>
-              <AnalyticsCharts />
-              <TransactionTable />
-            </Box>
-          )}
-        </Box>
-      </Box>
+            <>
+              {/* Dashboard grid: left = charts + gauge, right = table */}
+              <div className="dash-grid">
+                {/* Statistics card (bar chart) */}
+                <AnalyticsCharts />
 
+                {/* Monthly Target gauge */}
+                <MonthlyTarget />
+              </div>
+
+              {/* Full-width transactions table */}
+              <TransactionTable />
+            </>
+          )}
+        </main>
+      </div>
+
+      {/* Modals & Overlays */}
       {isModalOpen && <TransactionDialog />}
       <FinancialAdvisor />
-    </Box>
+    </div>
   );
 }

@@ -1,13 +1,4 @@
 import { useState } from 'react';
-import {
-  Box, Card, CardContent, TextField, Button, Typography,
-  Alert, Link, InputAdornment, IconButton, CircularProgress,
-  Divider, Chip,
-} from '@mui/material';
-import {
-  AccountCircleOutlined, LockOutlined, Visibility, VisibilityOff,
-  TrendingUp, AutoAwesome,
-} from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
@@ -22,219 +13,197 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   const onSubmit = async (e) => {
+    e.preventDefault();
     setLoading(true);
     await (isRegistering ? handleRegister(e) : handleLogin(e));
     setLoading(false);
   };
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        position: 'relative',
-        overflow: 'hidden',
-        background: '#F9FAFB',
-      }}
-    >
-      <Box sx={{ display: 'flex', width: '100%', minHeight: '100vh', flexDirection: { xs: 'column', lg: 'row' } }}>
-        <Box sx={{
-          display: { xs: 'none', lg: 'grid' },
-          width: '50%',
-          placeItems: 'center',
-          background: 'linear-gradient(135deg, #101828 0%, #172033 55%, #0f1530 100%)',
-          position: 'relative',
-          overflow: 'hidden',
-          p: 6,
+    <div className="login-page">
+      {/* Left — Form Panel */}
+      <div className="login-left">
+        <div className="login-form">
+          <h1>{isRegistering ? 'Create Account' : 'Sign In'}</h1>
+          <p className="subtitle">
+            {isRegistering
+              ? 'Register to start tracking your finances!'
+              : 'Enter your credentials to access your dashboard!'}
+          </p>
+
+          {/* Error / Success */}
+          {authError && (
+            <div className="alert alert-error">{authError}</div>
+          )}
+          {successMessage && (
+            <div className="alert alert-success">{successMessage}</div>
+          )}
+
+          <form onSubmit={onSubmit}>
+            {/* Username */}
+            <div className="form-group" style={{ marginBottom: '16px' }}>
+              <label className="form-label">
+                Username <span style={{ color: '#ef4444' }}>*</span>
+              </label>
+              <div style={{ position: 'relative' }}>
+                <span style={{
+                  position: 'absolute', left: '12px', top: '50%',
+                  transform: 'translateY(-50%)', color: 'var(--text-muted)',
+                  display: 'flex', alignItems: 'center'
+                }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                </span>
+                <input
+                  className="form-control"
+                  type="text"
+                  placeholder="Enter your username"
+                  value={username}
+                  onChange={e => setUsername(e.target.value)}
+                  required
+                  autoComplete="username"
+                  style={{ paddingLeft: '40px' }}
+                />
+              </div>
+            </div>
+
+            {/* Password */}
+            <div className="form-group" style={{ marginBottom: '4px' }}>
+              <label className="form-label">
+                Password <span style={{ color: '#ef4444' }}>*</span>
+              </label>
+              <div style={{ position: 'relative' }}>
+                <span style={{
+                  position: 'absolute', left: '12px', top: '50%',
+                  transform: 'translateY(-50%)', color: 'var(--text-muted)',
+                  display: 'flex', alignItems: 'center'
+                }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </span>
+                <input
+                  className="form-control"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                  autoComplete={isRegistering ? 'new-password' : 'current-password'}
+                  style={{ paddingLeft: '40px', paddingRight: '40px', width: '100%' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(p => !p)}
+                  style={{
+                    position: 'absolute', right: '10px', top: '50%',
+                    transform: 'translateY(-50%)', background: 'none',
+                    border: 'none', cursor: 'pointer', color: 'var(--text-muted)',
+                    display: 'flex', alignItems: 'center'
+                  }}
+                >
+                  {showPassword ? (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                    </svg>
+                  ) : (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Remember / Forgot */}
+            <div className="form-row-inline">
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: 'var(--text-secondary)' }}>
+                <input type="checkbox" style={{ accentColor: 'var(--blue)' }} />
+                Keep me logged in
+              </label>
+              <button type="button" className="link">Forgot password?</button>
+            </div>
+
+            {/* Submit */}
+            <button
+              type="submit"
+              className="btn btn-primary"
+              style={{ width: '100%', height: '46px', fontSize: '15px', marginBottom: '16px', justifyContent: 'center' }}
+              disabled={loading}
+            >
+              {loading ? (
+                <div className="spinner" style={{ borderTopColor: 'white', borderColor: 'rgba(255,255,255,0.3)' }} />
+              ) : (
+                isRegistering ? 'Create Account' : 'Sign In'
+              )}
+            </button>
+          </form>
+
+          <p style={{ textAlign: 'center', fontSize: '13px', color: 'var(--text-secondary)' }}>
+            {isRegistering ? 'Already have an account? ' : "Don't have an account? "}
+            <button
+              className="link"
+              onClick={() => {
+                setIsRegistering(r => !r);
+                setPassword('');
+              }}
+            >
+              {isRegistering ? 'Sign In' : 'Sign Up'}
+            </button>
+          </p>
+        </div>
+      </div>
+
+      {/* Right — Brand Panel */}
+      <div className="login-right">
+        <div style={{
+          width: '56px', height: '56px',
+          background: 'var(--blue)',
+          borderRadius: '14px',
+          display: 'flex', alignItems: 'center', justifyContent: 'center'
         }}>
-          <Box sx={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(156,185,255,0.12) 1px, transparent 1px)', backgroundSize: '36px 36px', opacity: 0.35 }} />
-          <Box sx={{ position: 'relative', zIndex: 1, maxWidth: 420, textAlign: 'center', color: 'white' }}>
-            <Box sx={{
-              mx: 'auto', mb: 3, display: 'grid', placeItems: 'center', width: 68, height: 68,
-              borderRadius: '20px', background: 'linear-gradient(135deg, #465FFF, #9CB9FF)',
-              boxShadow: '0 16px 40px rgba(70,95,255,0.32)',
-            }}>
-              <TrendingUp sx={{ color: 'white', fontSize: 34 }} />
-            </Box>
-            <Typography variant="h4" sx={{ fontWeight: 800, letterSpacing: '-0.03em' }}>
-              Finance Tracker
-            </Typography>
-            <Typography sx={{ mt: 1.5, color: 'rgba(255,255,255,0.65)', lineHeight: 1.7 }}>
-              TailAdmin-inspired surfaces, brand blue emphasis, and a cleaner hierarchy for tracking income, expenses, and insight.
-            </Typography>
-          </Box>
-        </Box>
-
-        <Box sx={{
-          width: { xs: '100%', lg: '50%' },
-          display: 'grid',
-          placeItems: 'center',
-          p: { xs: 2, sm: 3, lg: 6 },
-          background: 'linear-gradient(180deg, #F9FAFB 0%, #FFFFFF 100%)',
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+        </div>
+        <p style={{
+          color: 'white', fontSize: '22px', fontWeight: '700',
+          fontFamily: 'var(--font-heading)', textAlign: 'center'
         }}>
-          <Box sx={{ width: '100%', maxWidth: 460 }}>
-            <Box sx={{ textAlign: 'center', mb: 4 }}>
-              <Box sx={{
-                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                width: 56, height: 56, borderRadius: '18px',
-                background: 'linear-gradient(135deg, #465FFF, #9CB9FF)',
-                boxShadow: '0 10px 30px rgba(70,95,255,0.3)',
-                mb: 2,
-              }}>
-                <TrendingUp sx={{ color: 'white', fontSize: 28 }} />
-              </Box>
-              <Typography variant="h4" sx={{ fontWeight: 800, color: '#101828', letterSpacing: '-0.03em' }}>
-                {isRegistering ? 'Create your account' : 'Welcome back'}
-              </Typography>
-              <Typography variant="body2" sx={{ color: '#667085', mt: 0.75, fontWeight: 500 }}>
-                {isRegistering ? 'Start with a clean financial dashboard.' : 'Sign in to your finance workspace.'}
-              </Typography>
-            </Box>
+          FinanceTracker
+        </p>
+        <p style={{
+          color: '#94a3b8', fontSize: '13px', textAlign: 'center',
+          maxWidth: '260px', lineHeight: '1.6'
+        }}>
+          Your personal AI-powered finance dashboard. Track, analyze and grow.
+        </p>
 
-            <Card sx={{
-              background: '#FFFFFF',
-              border: '1px solid rgba(228,231,236,0.95)',
-              borderRadius: '24px',
-              boxShadow: '0 20px 60px rgba(16,24,40,0.08)',
-              overflow: 'hidden',
-            }}>
-              <Box sx={{ height: 4, background: 'linear-gradient(90deg, #465FFF, #9CB9FF)' }} />
-              <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
-                  <AutoAwesome sx={{ fontSize: 16, color: 'primary.main' }} />
-                  <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600 }}>
-                    {isRegistering ? 'Create your free account' : 'Welcome back'}
-                  </Typography>
-                </Box>
-
-                <Box component="form" onSubmit={onSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-                  <TextField
-                    label="Username"
-                    value={username}
-                    onChange={e => setUsername(e.target.value)}
-                    required
-                    fullWidth
-                    autoComplete="username"
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <AccountCircleOutlined sx={{ color: 'text.secondary', fontSize: 20 }} />
-                        </InputAdornment>
-                      ),
-                    }}
-                    sx={{
-                      '& .MuiOutlinedInput-root': {
-                        background: '#FFFFFF',
-                        '& fieldset': { borderColor: 'rgba(208,213,221,1)' },
-                        '&:hover fieldset': { borderColor: 'primary.main' },
-                        '&.Mui-focused fieldset': { borderColor: 'primary.main' },
-                        input: { color: '#101828' },
-                      },
-                      '& .MuiInputLabel-root': { color: 'text.secondary' },
-                      '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
-                    }}
-                  />
-
-                  <TextField
-                    label="Password"
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
-                    required
-                    fullWidth
-                    autoComplete={isRegistering ? 'new-password' : 'current-password'}
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <LockOutlined sx={{ color: 'text.secondary', fontSize: 20 }} />
-                        </InputAdornment>
-                      ),
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton onClick={() => setShowPassword(p => !p)} edge="end" sx={{ color: 'text.secondary' }}>
-                            {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    }}
-                    sx={{
-                      '& .MuiOutlinedInput-root': {
-                        background: '#FFFFFF',
-                        '& fieldset': { borderColor: 'rgba(208,213,221,1)' },
-                        '&:hover fieldset': { borderColor: 'primary.main' },
-                        '&.Mui-focused fieldset': { borderColor: 'primary.main' },
-                        input: { color: '#101828' },
-                      },
-                      '& .MuiInputLabel-root': { color: 'text.secondary' },
-                      '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
-                    }}
-                  />
-
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    size="large"
-                    fullWidth
-                    disabled={loading}
-                    sx={{
-                      mt: 0.5,
-                      background: 'linear-gradient(135deg, #465FFF, #9CB9FF)',
-                      color: 'white',
-                      fontWeight: 700,
-                      py: 1.5,
-                      borderRadius: '14px',
-                      fontSize: '0.9375rem',
-                      boxShadow: '0 8px 24px rgba(70,95,255,0.25)',
-                      '&:hover': {
-                        background: 'linear-gradient(135deg, #3641F5, #7592FF)',
-                        boxShadow: '0 10px 30px rgba(70,95,255,0.32)',
-                        transform: 'translateY(-1px)',
-                      },
-                      transition: 'all 0.2s ease',
-                    }}
-                  >
-                    {loading ? (
-                      <CircularProgress size={20} sx={{ color: 'white' }} />
-                    ) : (
-                      isRegistering ? 'Create Account' : 'Sign In'
-                    )}
-                  </Button>
-                </Box>
-
-                {authError && (
-                  <Alert severity="error" sx={{ mt: 2.5, borderRadius: '12px', fontSize: '0.8rem' }}>
-                    {authError}
-                  </Alert>
-                )}
-                {successMessage && (
-                  <Alert severity="success" sx={{ mt: 2.5, borderRadius: '12px', fontSize: '0.8rem' }}>
-                    {successMessage}
-                  </Alert>
-                )}
-
-                <Divider sx={{ my: 3, borderColor: 'rgba(228,231,236,0.95)' }}>
-                  <Chip
-                    label={isRegistering ? 'Have an account?' : 'New here?'}
-                    size="small"
-                    sx={{ bgcolor: '#F9FAFB', color: 'text.secondary', fontSize: '0.7rem', border: '1px solid rgba(228,231,236,0.95)' }}
-                  />
-                </Divider>
-
-                <Box sx={{ textAlign: 'center' }}>
-                  <Link
-                    component="button"
-                    type="button"
-                    onClick={() => setIsRegistering(r => !r)}
-                    sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.875rem', textDecoration: 'none', '&:hover': { color: 'primary.dark' } }}
-                  >
-                    {isRegistering ? 'Sign in instead →' : 'Create a free account →'}
-                  </Link>
-                </Box>
-              </CardContent>
-            </Card>
-          </Box>
-        </Box>
-      </Box>
-    </Box>
+        {/* Decorative SVG illustration */}
+        <div style={{ marginTop: '32px', width: '100%', maxWidth: '280px' }}>
+          <svg viewBox="0 0 320 180" fill="none" width="100%">
+            {/* Background frame */}
+            <rect x="10" y="10" width="300" height="160" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" strokeWidth="1.5" />
+            <line x1="10" y1="36" x2="310" y2="36" stroke="rgba(255,255,255,0.08)" strokeWidth="1.5" />
+            <circle cx="24" cy="23" r="4" fill="rgba(255,255,255,0.15)" />
+            <circle cx="36" cy="23" r="4" fill="rgba(255,255,255,0.1)" />
+            <circle cx="48" cy="23" r="4" fill="rgba(255,255,255,0.07)" />
+            {/* Bars */}
+            <rect x="30" y="60" width="36" height="90" rx="4" fill="#465fff" fillOpacity="0.85" />
+            <rect x="82" y="85" width="36" height="65" rx="4" fill="#80b4ff" fillOpacity="0.75" />
+            <rect x="134" y="50" width="36" height="100" rx="4" fill="#17b26a" fillOpacity="0.8" />
+            <rect x="186" y="100" width="36" height="50" rx="4" fill="#f59e0b" fillOpacity="0.75" />
+            <rect x="238" y="70" width="36" height="80" rx="4" fill="#a78bfa" fillOpacity="0.75" />
+            {/* Baseline */}
+            <line x1="20" y1="150" x2="300" y2="150" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" strokeDasharray="4 4" />
+          </svg>
+        </div>
+      </div>
+    </div>
   );
 }

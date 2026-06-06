@@ -2,16 +2,18 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAdvisor } from '../context/AdvisorContext';
 
+// 1. Import the markdown parser
+import ReactMarkdown from 'react-markdown';
+
 export default function FinancialAdvisor() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const { messages, isSending, advisorError, sendMessage, clearChat } = useAdvisor();
-  const chatEndRef = useRef(null);
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  }, [messages, isOpen]);
 
   const handleSend = (e) => {
     e.preventDefault();
@@ -20,105 +22,146 @@ export default function FinancialAdvisor() {
     setInput('');
   };
 
+  // 2. Map markdown elements to styled elements that look great inside a chat bubble
+  const markdownRenderers = {
+    p: ({ children }) => <p style={{ margin: '0 0 8px 0', lineHeight: '1.45' }} className="markdown-p">{children}</p>,
+    strong: ({ children }) => <strong style={{ fontWeight: '700', color: 'inherit' }}>{children}</strong>,
+    h1: ({ children }) => <h1 style={{ fontSize: '1.1rem', margin: '12px 0 6px 0', fontWeight: '700' }}>{children}</h1>,
+    h2: ({ children }) => <h2 style={{ fontSize: '1.0rem', margin: '12px 0 6px 0', fontWeight: '700' }}>{children}</h2>,
+    h3: ({ children }) => <h3 style={{ fontSize: '0.9rem', margin: '8px 0 4px 0', fontWeight: '700' }}>{children}</h3>,
+    ul: ({ children }) => <ul style={{ margin: '6px 0', paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '4px' }}>{children}</ul>,
+    ol: ({ children }) => <ol style={{ margin: '6px 0', paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '4px' }}>{children}</ol>,
+    li: ({ children }) => <li style={{ marginBottom: '2px', lineHeight: '1.4' }}>{children}</li>,
+  };
+
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+    <>
+      {/* Chat Panel */}
       {isOpen && (
-        <div className="tailadmin-card-soft mb-3 flex h-[480px] w-[320px] flex-col overflow-hidden animate-fade-up sm:w-[380px]">
-          <div className="flex items-center justify-between bg-brand-500 px-4 py-3 text-white">
-            <div className="flex items-center gap-2">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        <div className="chat-panel">
+          <div className="chat-header">
+            <div className="chat-avatar">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round">
+                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+                <path d="M9 10h.01M12 10h.01M15 10h.01" />
               </svg>
-              <span className="font-bold text-sm">AI Financial Advisor</span>
             </div>
-            <div className="flex gap-1">
+            <div style={{ flex: 1 }}>
+              <div className="chat-title">AI Financial Advisor</div>
+              <div className="chat-status">● Online</div>
+            </div>
+            <div style={{ display: 'flex', gap: '4px' }}>
               <button
                 onClick={clearChat}
-                className="p-1 rounded-lg hover:bg-white/10 transition-colors"
-                title="Clear Chat"
+                title="Clear chat"
+                style={{
+                  padding: '4px', background: 'none', border: 'none',
+                  cursor: 'pointer', color: 'var(--text-muted)',
+                  borderRadius: '4px', display: 'flex', alignItems: 'center'
+                }}
+                onMouseEnter={e => { e.currentTarget.style.background = 'var(--page-bg)'; }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'none'; }}
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6l-1 14H6L5 6M8 6V4h8v2" />
                 </svg>
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1 rounded-lg hover:bg-white/10 transition-colors"
+                style={{
+                  padding: '4px', background: 'none', border: 'none',
+                  cursor: 'pointer', color: 'var(--text-muted)',
+                  borderRadius: '4px', display: 'flex', alignItems: 'center'
+                }}
+                onMouseEnter={e => { e.currentTarget.style.background = 'var(--page-bg)'; }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'none'; }}
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M18 6L6 18M6 6l12 12" />
                 </svg>
               </button>
             </div>
           </div>
 
-          <div className="flex flex-1 flex-col gap-2 overflow-y-auto bg-gray-50 p-3">
+          {/* Messages */}
+          <div className="chat-messages">
             {messages.map((msg, index) => {
               const isAi = msg.sender === 'ai';
               return (
-                <div
-                  key={index}
-                  className={`max-w-[85%] p-2.5 rounded-xl break-words ${
-                    isAi
-                      ? 'self-start rounded-tl-none border border-gray-200 bg-white text-gray-900'
-                      : 'self-end rounded-br-none bg-brand-500 text-white'
-                  }`}
-                >
-                  <p className="text-xs leading-relaxed whitespace-pre-line">
-                    {msg.text}
-                  </p>
+                <div key={index} className={`chat-msg ${isAi ? 'bot' : 'user'}`}>
+                  <div className="chat-bubble">
+                    {/* 3. Conditionally parse layout text with custom components block */}
+                    {isAi ? (
+                      <ReactMarkdown components={markdownRenderers}>
+                        {msg.text}
+                      </ReactMarkdown>
+                    ) : (
+                      msg.text
+                    )}
+                  </div>
                 </div>
               );
             })}
-            
+
             {isSending && (
-              <div className="self-start flex items-center gap-2 rounded-xl rounded-tl-none border border-gray-200 bg-white p-2.5">
-                <div className="h-3 w-3 animate-spin rounded-full border-2 border-brand-100 border-t-brand-500" />
-                <span className="text-[11px] text-gray-500">Thinking...</span>
+              <div className="chat-msg bot">
+                <div className="chat-typing">
+                  <span /><span /><span />
+                </div>
               </div>
             )}
 
             {advisorError && (
-              <p className="my-1 text-center text-[10px] font-bold text-error">
+              <div style={{ textAlign: 'center', fontSize: '12px', color: 'var(--red)', padding: '4px' }}>
                 {advisorError}
-              </p>
+              </div>
             )}
             <div ref={messagesEndRef} />
           </div>
 
-          <form onSubmit={handleSend} className="flex gap-2 border-t border-gray-200 bg-white p-3">
+          {/* Input */}
+          <form onSubmit={handleSend} className="chat-input-wrap">
             <input
               type="text"
-              placeholder="Ask me anything..."
+              className="chat-input"
+              placeholder="Ask about your finances…"
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={e => setInput(e.target.value)}
               disabled={isSending}
-              className="tailadmin-input flex-1 rounded-full"
             />
             <button
               type="submit"
+              className="chat-send"
               disabled={!input.trim() || isSending}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-white transition-colors hover:bg-brand-600 disabled:opacity-50 disabled:hover:bg-brand-500"
+              style={{ opacity: (!input.trim() || isSending) ? 0.5 : 1 }}
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
               </svg>
             </button>
           </form>
         </div>
       )}
 
-      {/* Floating Button */}
-      {!isOpen && (
-        <button
-          onClick={() => setIsOpen(true)}
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-500 text-white shadow-theme-md transition-all duration-200 hover:scale-105 hover:bg-brand-600"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+      {/* Floating Action Button */}
+      <button
+        className="chat-fab"
+        onClick={() => setIsOpen(o => !o)}
+        title="AI Financial Advisor"
+      >
+        <div className="chat-fab-pulse" />
+        {isOpen ? (
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
           </svg>
-        </button>
-      )}
-    </div>
+        ) : (
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+            <path d="M9 10h.01M12 10h.01M15 10h.01" />
+          </svg>
+        )}
+      </button>
+    </>
   );
 }

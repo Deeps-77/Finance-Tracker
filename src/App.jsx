@@ -1,7 +1,6 @@
-import { ThemeProvider, CssBaseline } from '@mui/material';
-import theme from './Theme';
+import { ThemeCustomProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { TransactionProvider } from './context/TransactionContext'
+import { TransactionProvider } from './context/TransactionContext';
 import { AdvisorProvider } from './context/AdvisorContext';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
@@ -21,11 +20,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
+    <ThemeCustomProvider>
       <AuthProvider>
         <AppContent />
       </AuthProvider>
-    </ThemeProvider>
+    </ThemeCustomProvider>
   );
 }

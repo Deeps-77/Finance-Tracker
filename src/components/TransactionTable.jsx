@@ -13,141 +13,171 @@ export default function TransactionTable() {
   const [confirmId, setConfirmId] = useState(null);
 
   const getCategoryColor = (catName) =>
-    CATEGORIES.find(c => c.name.toLowerCase() === catName?.toLowerCase())?.color || '#94A3B8';
+    CATEGORIES.find(c => c.name.toLowerCase() === catName?.toLowerCase())?.color || '#9ca3af';
 
   return (
-    <div className="tailadmin-card">
-      <div className="p-6">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gray-500">Ledger</p>
-            <h3 className="text-base font-extrabold tracking-tight text-gray-900">
-              Transactions
-              <span className="ml-2 inline-flex rounded-lg bg-brand-50 px-2 py-0.5 align-middle text-[11px] font-bold text-brand-500">
-                {transactions.length}
-              </span>
-            </h3>
+    <div className="card">
+      <div className="card-header">
+        <div>
+          <div className="card-title">
+            Recent Transactions
+            <span style={{
+              marginLeft: '8px', fontSize: '11px', fontWeight: 700,
+              background: 'var(--blue-light)', color: 'var(--blue)',
+              padding: '2px 8px', borderRadius: '20px',
+              verticalAlign: 'middle'
+            }}>
+              {transactions.length}
+            </span>
           </div>
-          <button
-            onClick={openModal}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-sm font-bold text-white shadow-theme-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-600"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-            Add Entry
-          </button>
+          <div className="card-subtitle">All time transaction history</div>
         </div>
-
-        <div className="mb-5 flex flex-col gap-3 sm:flex-row">
-          <div className="flex-1">
-            <div className="relative">
-              <svg className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                type="text"
-                placeholder="Search transactions..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="tailadmin-input pl-9"
-              />
-            </div>
-          </div>
-          <select
-            value={selectedCategoryFilter}
-            onChange={(e) => setSelectedCategoryFilter(e.target.value)}
-            className="tailadmin-input cursor-pointer sm:w-44"
-          >
-            <option value="All">All Categories</option>
-            {CATEGORIES.map(c => (
-              <option key={c.name} value={c.name}>{c.name}</option>
-            ))}
-          </select>
-        </div>
-
-        {isLoading ? (
-          <div className="flex justify-center py-12">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-100 border-t-brand-500" />
-          </div>
-        ) : filteredTransactions.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-sm font-bold text-gray-500">
-              {searchQuery ? 'No matching transactions' : 'No transactions yet'}
-            </p>
-            <p className="mt-1 text-xs text-gray-400">
-              {searchQuery ? 'Try a different search term' : 'Click "Add Entry" to get started'}
-            </p>
-          </div>
-        ) : (
-          <div className="max-h-[420px] overflow-x-auto overflow-y-auto rounded-2xl border border-gray-100">
-            <table className="w-full text-sm">
-              <thead className="sticky top-0 z-10 bg-gray-50/95 backdrop-blur-sm">
-                <tr className="border-b border-gray-200">
-                  <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-[0.16em] text-gray-500">Description</th>
-                  <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-[0.16em] text-gray-500">Category</th>
-                  <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-[0.16em] text-gray-500">Amount</th>
-                  <th className="w-16 px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.16em] text-gray-500"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {filteredTransactions.map((t, i) => {
-                  const catColor = getCategoryColor(t.category);
-                  return (
-                    <tr key={t.id} className="animate-fade-up transition-colors hover:bg-gray-50/70" style={{ animationDelay: `${i * 30}ms` }}>
-                      <td className="px-4 py-3">
-                        <p className="max-w-[220px] truncate text-sm font-semibold text-gray-900">
-                          {t.description}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className="inline-block rounded-lg px-2 py-0.5 text-[11px] font-bold"
-                          style={{ backgroundColor: `${catColor}18`, color: catColor, border: `1px solid ${catColor}28` }}
-                        >
-                          {t.category || 'Other'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className={`font-mono text-sm font-extrabold ${t.type === 'INCOME' ? 'text-success' : 'text-error'}`}>
-                          {t.type === 'INCOME' ? '+' : '-'}${Number(t.amount).toFixed(2)}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        {confirmId === t.id ? (
-                          <div className="flex gap-1 justify-end">
-                            <button
-                              onClick={() => { handleDeleteTransaction(t.id); setConfirmId(null); }}
-                              className="rounded-md bg-error px-2 py-1 text-[10px] font-bold text-white transition-colors hover:opacity-90"
-                            >
-                              Delete
-                            </button>
-                            <button
-                              onClick={() => setConfirmId(null)}
-                              className="rounded-md bg-gray-100 px-2 py-1 text-[10px] font-bold text-gray-500 transition-colors hover:bg-gray-200"
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => setConfirmId(t.id)}
-                            className="rounded-lg p-1.5 text-gray-400 transition-all hover:bg-error/10 hover:text-error"
-                          >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <button
+          onClick={openModal}
+          className="btn btn-primary"
+          style={{ gap: '6px' }}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Add Entry
+        </button>
       </div>
+
+      {/* Filters */}
+      <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--border)', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+        <div style={{ position: 'relative', flex: 1, minWidth: '180px' }}>
+          <svg style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Search transactions..."
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            className="form-control"
+            style={{ paddingLeft: '32px', fontSize: '13px' }}
+          />
+        </div>
+        <select
+          value={selectedCategoryFilter}
+          onChange={e => setSelectedCategoryFilter(e.target.value)}
+          className="form-control"
+          style={{ width: '160px', fontSize: '13px' }}
+        >
+          <option value="All">All Categories</option>
+          {CATEGORIES.map(c => (
+            <option key={c.name} value={c.name}>{c.name}</option>
+          ))}
+        </select>
+      </div>
+
+      {/* Table */}
+      {isLoading ? (
+        <div className="empty">
+          <div style={{ width: '28px', height: '28px', border: '2px solid var(--blue-light)', borderTopColor: 'var(--blue)', borderRadius: '50%', animation: 'spin 0.7s linear infinite', margin: '0 auto' }} />
+        </div>
+      ) : filteredTransactions.length === 0 ? (
+        <div className="empty">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" style={{ margin: '0 auto 12px', display: 'block', opacity: 0.3 }}>
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+          <p style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-secondary)' }}>
+            {searchQuery ? 'No matching transactions' : 'No transactions yet'}
+          </p>
+          <p style={{ fontSize: '12px', marginTop: '4px' }}>
+            {searchQuery ? 'Try different search terms' : 'Add some to get started!'}
+          </p>
+        </div>
+      ) : (
+        <div style={{ overflowX: 'auto' }}>
+          <table className="tx-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th style={{ textAlign: 'right' }}>Amount</th>
+                <th style={{ textAlign: 'right' }}>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredTransactions.map((t, i) => {
+                const catColor = getCategoryColor(t.category);
+                const isIncome = t.type?.toLowerCase() === 'income' || t.type === 'INCOME';
+                return (
+                  <tr key={t.id || i}>
+                    <td style={{ color: 'var(--text-muted)', fontSize: '13px' }}>{i + 1}</td>
+                    <td>
+                      <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>
+                        {t.description || '—'}
+                      </span>
+                    </td>
+                    <td>
+                      <span style={{
+                        display: 'inline-block', padding: '3px 10px', borderRadius: '6px',
+                        fontSize: '11px', fontWeight: 600,
+                        background: `${catColor}18`, color: catColor,
+                        border: `1px solid ${catColor}28`
+                      }}>
+                        {t.category || 'Other'}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`tx-type-badge ${isIncome ? 'income' : 'expense'}`}>
+                        {t.type || 'N/A'}
+                      </span>
+                    </td>
+                    <td style={{ textAlign: 'right' }} className={`tx-amount ${isIncome ? 'income' : 'expense'}`}>
+                      {isIncome ? '+' : '-'}${Math.abs(t.amount || 0).toFixed(2)}
+                    </td>
+                    <td style={{ textAlign: 'right' }}>
+                      {confirmId === t.id ? (
+                        <div style={{ display: 'flex', gap: '4px', justifyContent: 'flex-end' }}>
+                          <button
+                            onClick={() => { handleDeleteTransaction(t.id); setConfirmId(null); }}
+                            className="btn btn-danger"
+                            style={{ height: '28px', padding: '0 10px', fontSize: '12px' }}
+                          >
+                            Delete
+                          </button>
+                          <button
+                            onClick={() => setConfirmId(null)}
+                            className="btn btn-ghost"
+                            style={{ height: '28px', padding: '0 10px', fontSize: '12px' }}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => setConfirmId(t.id)}
+                          style={{
+                            padding: '4px', background: 'none', border: 'none',
+                            cursor: 'pointer', color: 'var(--text-muted)',
+                            borderRadius: '6px', transition: 'all 0.15s',
+                          }}
+                          title="Delete"
+                          onMouseEnter={e => { e.currentTarget.style.background = '#fee2e2'; e.currentTarget.style.color = '#dc2626'; }}
+                          onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = 'var(--text-muted)'; }}
+                        >
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6l-1 14H6L5 6M8 6V4h8v2" />
+                          </svg>
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
